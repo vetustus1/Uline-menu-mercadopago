@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market Fresh ULINE - Menú Semanal</title>
+<script src="https://sdk.mercadopago.com/js/v2"></script>
+<style>
+body{margin:0;padding:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#0047AB 0%,#003380 100%);min-height:100vh;padding:20px}
+.container{max-width:1000px;margin:0 auto;background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,0.3);overflow:hidden}
+.header{background:linear-gradient(135deg,#0047AB 0%,#0056D2 100%);color:#fff;padding:60px 30px;text-align:center}
+.header h1{font-size:3em;margin:0 0 15px 0;font-weight:bold}
+.header .subtitle{font-size:1.3em;margin:10px 0}
+.content{padding:40px 30px}
+.form-section{margin-bottom:35px}
+.form-section h2{color:#0047AB;margin-bottom:20px;border-bottom:3px solid #0047AB;padding-bottom:10px}
+.input-group{margin-bottom:20px}
+.input-group label{display:block;color:#333;font-weight:600;margin-bottom:8px}
+.input-group input[type="text"],.input-group select{width:100%;padding:12px;border:2px solid #ddd;border-radius:8px;font-size:1em}
+.input-row{display:grid;grid-template-columns:1fr auto;gap:15px;align-items:end}
+.checkbox-group{display:flex;align-items:center;gap:10px;padding:12px;background:#f8f9fa;border-radius:8px;border:2px solid #ddd}
+.checkbox-group input[type="checkbox"]{width:20px;height:20px;cursor:pointer}
+.checkbox-group label{margin:0;cursor:pointer}
+.menu-simple{margin:20px 0}
+.menu-item{background:#f8f9fa;padding:15px;border-radius:8px;margin-bottom:10px;border-left:4px solid #0047AB}
+.menu-item label{display:block;margin-bottom:8px;font-weight:600;color:#333}
+.menu-item select{width:100%;padding:10px;border:2px solid #ddd;border-radius:8px;font-size:1em}
+.total-section{background:linear-gradient(135deg,#0047AB 0%,#0056D2 100%);color:#fff;padding:25px;border-radius:12px;margin:30px 0;text-align:center}
+.total-section h2{margin:0 0 10px 0;font-size:2em}
+.total-section .amount{font-size:3em;font-weight:bold;margin:10px 0}
+.submit-btn{width:100%;padding:18px;background:#009EE3;color:#fff;border:none;border-radius:12px;font-size:1.2em;font-weight:bold;cursor:pointer;margin-top:20px;transition:all 0.3s;display:flex;align-items:center;justify-content:center;gap:10px}
+.submit-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,158,227,0.4)}
+.submit-btn:disabled{background:#ccc;cursor:not-allowed}
+.mp-logo{height:24px;vertical-align:middle}
+.loading{display:none;text-align:center;padding:20px;color:#0047AB;font-weight:bold}
+.info-box{background:#e3f2fd;padding:15px;border-radius:8px;margin:20px 0;border-left:4px solid #009EE3}
+.info-box strong{color:#009EE3}
+</style>
+</head>
+<body>
+
+<div class="container">
+<div class="header">
+<h1>🍽️ MARKET FRESH ULINE</h1>
+<p class="subtitle">Menú Semanal con Pago en Línea</p>
+<p>💳 Paga con tarjeta, OXXO o transferencia</p>
+</div>
+
+<div class="content">
+<form id="orderForm">
+
+<!-- INFORMACIÓN EMPLEADO -->
+<div class="form-section">
+<h2>📋 Información del Empleado</h2>
+<div class="input-row">
+<div class="input-group">
+<label for="employeeName">Nombre Completo *</label>
+<input type="text" id="employeeName" required placeholder="Tu nombre completo">
+</div>
+<div class="checkbox-group">
+<input type="checkbox" id="nightShift">
+<label for="nightShift">🌙 Turno Nocturno</label>
+</div>
+</div>
+<div class="input-group">
+<label for="pickupLocation">¿Dónde recogerás? *</label>
+<select id="pickupLocation" required>
+<option value="">Selecciona ubicación...</option>
+<option value="Comedor Oficinas">🏢 Comedor Oficinas</option>
+<option value="Comedor Almacén">📦 Comedor Almacén</option>
+</select>
+</div>
+<div class="input-group">
+<label for="pickupTime">⏰ Horario de Recogida *</label>
+<select id="pickupTime" required>
+<option value="">Selecciona horario...</option>
+<option value="11:30">11:30 AM</option>
+<option value="12:00">12:00 PM</option>
+<option value="12:30">12:30 PM</option>
+<option value="13:00">1:00 PM</option>
+<option value="13:30">1:30 PM</option>
+<option value="14:00">2:00 PM</option>
+<option value="Otro">Otro horario</option>
+</select>
+</div>
+<div class="input-group" id="customTimeGroup" style="display:none">
+<label for="customTime">Especifica horario</label>
+<input type="text" id="customTime" placeholder="Ej: 10:30 AM">
+</div>
+</div>
+
+<!-- MENÚS -->
+<div class="form-section">
+<h2>🍴 Menú de la Semana</h2>
+<p style="color:#666;margin-bottom:20px">Selecciona tus comidas - Solo pagas lo que pidas</p>
+
+<div class="menu-simple">
+<div class="menu-item">
+<label>🗓️ LUNES</label>
+<select id="menu-lunes" onchange="updateTotal()">
+<option value="">Ninguno</option>
+<option value="Menú del Día|95">Menú del Día - $95</option>
+<option value="Ensalada César|84">Ensalada César - $84</option>
+<option value="Lasagna bolognesa|116">Lasagna bolognesa - $116</option>
+</select>
+</div>
+</div>
+</div>
+
+<!-- TOTAL -->
+<div class="total-section">
+<h2>💰 TOTAL A PAGAR</h2>
+<div class="amount" id="totalAmount">$0</div>
+<p style="font-size:0.9em;opacity:0.9">Se cobrará al confirmar pedido</p>
+</div>
+
+<!-- INFO MERCADO PAGO -->
+<div class="info-box">
+<strong>💳 Formas de pago disponibles:</strong><br>
+✅ Tarjetas de crédito y débito<br>
+✅ Pago en OXXO<br>
+✅ Transferencia bancaria (SPEI)
+</div>
+
+<button type="submit" class="submit-btn" id="submitBtn">
+<span>PROCEDER AL PAGO</span>
+<img src="https://http2.mlstatic.com/storage/logos-api-admin/a5f047d0-9be0-11ec-aad4-c3381f368aaf-xl@2x.png" alt="Mercado Pago" class="mp-logo">
+</button>
+<div class="loading" id="loadingMsg">⏳ Procesando...</div>
+</form>
+</div>
+</div>
+
+<script>
+// ⚠️ CONFIGURACIÓN - REEMPLAZA CON TU PUBLIC KEY DE MERCADO PAGO
+const MP_PUBLIC_KEY = 'TEST-REEMPLAZA-CON-TU-PUBLIC-KEY';
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyhk_durX7DT301eJ5cfgWui65eCEj82nOiKDu_0ariEqVspoZaTiuvwpKQSlTf_W8/exec';
+
+// Inicializar Mercado Pago
+const mp = new MercadoPago(MP_PUBLIC_KEY);
+
+// Manejar selector de horario
+document.getElementById('pickupTime').addEventListener('change', function(){
+  var custom = document.getElementById('customTimeGroup');
+  if(this.value === 'Otro'){
+    custom.style.display = 'block';
+    document.getElementById('customTime').required = true;
+  } else {
+    custom.style.display = 'none';
+    document.getElementById('customTime').required = false;
+  }
+});
+
+// Calcular total
+function updateTotal(){
+  var total = 0;
+  var select = document.getElementById('menu-lunes');
+  if(select.value){
+    total = parseInt(select.value.split('|')[1]);
+  }
+  document.getElementById('totalAmount').textContent = '$' + total;
+}
+
+// Submit del formulario
+document.getElementById('orderForm').addEventListener('submit', async function(e){
+  e.preventDefault();
+  
+  var submitBtn = document.getElementById('submitBtn');
+  var loadingMsg = document.getElementById('loadingMsg');
+  
+  // Validaciones
+  var nombre = document.getElementById('employeeName').value.trim();
+  var ubicacion = document.getElementById('pickupLocation').value;
+  var horario = document.getElementById('pickupTime').value;
+  var horarioCustom = document.getElementById('customTime').value.trim();
+  
+  if(!nombre || !ubicacion || !horario){
+    alert('⚠️ Completa todos los campos');
+    return;
+  }
+  
+  if(horario === 'Otro' && !horarioCustom){
+    alert('⚠️ Especifica el horario');
+    return;
+  }
+  
+  var horarioFinal = horario === 'Otro' ? horarioCustom : horario;
+  
+  // Obtener menú
+  var menuLunes = document.getElementById('menu-lunes').value;
+  var total = 0;
+  
+  if(menuLunes){
+    total = parseInt(menuLunes.split('|')[1]);
+  }
+  
+  if(total === 0){
+    alert('⚠️ Selecciona al menos un menú');
+    return;
+  }
+  
+  // Datos del pedido
+  var orderData = {
+    nombre: nombre,
+    turnoNocturno: document.getElementById('nightShift').checked,
+    ubicacion: ubicacion,
+    horario: horarioFinal,
+    fechaHora: new Date().toLocaleString('es-MX'),
+    lunes: menuLunes ? {nombre: menuLunes.split('|')[0], precio: total} : {},
+    martes: {},
+    miercoles: {},
+    jueves: {},
+    viernes: {},
+    total: total
+  };
+  
+  submitBtn.disabled = true;
+  submitBtn.innerHTML = '<span>⏳ Procesando...</span>';
+  loadingMsg.style.display = 'block';
+  
+  try {
+    // Crear preferencia de pago en Mercado Pago
+    const preference = {
+      items: [{
+        title: 'Market Fresh ULINE - ' + nombre,
+        quantity: 1,
+        unit_price: total
+      }],
+      payer: {
+        name: nombre
+      },
+      back_urls: {
+        success: window.location.href + '?status=approved',
+        failure: window.location.href + '?status=rejected',
+        pending: window.location.href + '?status=pending'
+      },
+      auto_return: 'approved',
+      external_reference: JSON.stringify(orderData)
+    };
+    
+    // NOTA: Aquí en producción harías una llamada a tu servidor
+    // para crear la preferencia y obtener el preference_id
+    // Por ahora, redirigimos a Mercado Pago (simulado)
+    
+    alert('🚀 En producción, aquí se redirige a Mercado Pago para completar el pago.\n\nPor ahora, guardamos el pedido directamente.\n\nTotal: $' + total);
+    
+    // Guardar en Google Sheets
+    await fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(orderData)
+    });
+    
+    alert('✅ Pedido guardado exitosamente!');
+    location.reload();
+    
+  } catch(error){
+    alert('❌ Error: ' + error.message);
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = '<span>PROCEDER AL PAGO</span><img src="https://http2.mlstatic.com/storage/logos-api-admin/a5f047d0-9be0-11ec-aad4-c3381f368aaf-xl@2x.png" class="mp-logo">';
+    loadingMsg.style.display = 'none';
+  }
+});
+
+console.log('✅ Market Fresh ULINE con Mercado Pago cargado');
+</script>
+</body>
+</html>
